@@ -227,6 +227,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 .qrbox img{width:min(78vw,320px);height:auto;margin-bottom:18px}
 .qrbox b{font-size:22px}.qrbox span{color:#737373;font-size:15px}
 .qrfull small{color:#a8a8a8;font-size:12px}
+.ver{color:#5a524d;font-size:10.5px;text-align:center;margin-top:18px;letter-spacing:.04em}
 .hint{position:absolute;z-index:50;left:50%;top:calc(52px + var(--safe-t));transform:translateX(-50%);background:#121010;color:#fff;font-size:12px;padding:7px 12px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .hint.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -322,6 +323,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
+const VERSION_APP='1 dic · 22:51';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
@@ -487,7 +489,8 @@ $('#notes').innerHTML=`<div class="grab"></div>
   <label class="tog">Ocultar botón Instagram / Facebook<input type="checkbox" id="tSw"></label>
   <h3>Cerrar</h3>
   <div class="acts"><a href="${N.agenda}" target="_blank">Agendar 15 min</a>${N.qr?'<button class="hot" id="qrBtn">Mostrar QR</button>':''}</div>
-  <p style="color:#9b928c;font-size:12px;margin-top:10px">Mantén presionado el nombre de usuario (Instagram) o el nombre de la página (Facebook) para alternar entre su perfil actual y el nuevo.</p>`;
+  <p style="color:#9b928c;font-size:12px;margin-top:10px">Mantén presionado el nombre de usuario (Instagram) o el nombre de la página (Facebook) para alternar entre su perfil actual y el nuevo.</p>
+  <p class="ver">Versión ${VERSION_APP}</p>`;
 $('#tSw').onchange=e=>{swHidden=e.target.checked;$('#sw').classList.toggle('hide',swHidden)};
 $('#psel').addEventListener('change',e=>{const id=e.target.value;if(id===ID)return;
   try{localStorage.setItem('ultimo',id)}catch(_){ }
