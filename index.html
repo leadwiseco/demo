@@ -94,10 +94,10 @@ svg{display:block}
 .track::-webkit-scrollbar{display:none}
 .track img{flex:none;width:100%;aspect-ratio:4/5;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always;background:#efefef}
 .count{position:absolute;top:12px;right:12px;background:rgba(18,18,18,.7);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:12px;transition:opacity .4s}
-.dots{display:flex;justify-content:center;gap:4px;height:0;position:relative;top:19px;z-index:1;pointer-events:none}
+.dots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:4px;pointer-events:none}
 .dots i{width:6px;height:6px;border-radius:50%;background:#a8a8a8;transition:background .2s}
 .dots i.on{background:var(--blue)}
-.p-act{display:flex;align-items:center;gap:14px;padding:10px 12px 6px}
+.p-act{position:relative;display:flex;align-items:center;gap:14px;padding:10px 12px 6px}
 .p-act .ic{width:25px;height:25px}
 .p-act .sp{flex:1}
 .like.on path{fill:#ff3040;stroke:#ff3040}
@@ -366,8 +366,7 @@ function postHTML(p,i){
     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></div>
   <div class="media"><div class="track">${im.map(f=>`<img src="${I(f)}" alt="" loading="lazy">`).join('')}</div>
     ${multi?`<span class="count">1/${im.length}</span>`:''}${heartSvg}</div>
-  ${multi?`<div class="dots">${im.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}
-  <div class="p-act">
+  <div class="p-act">${multi?`<div class="dots">${im.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div>`:''}
     <svg class="ic like" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.9" d="M12 20.5s-7.2-4.4-9.1-8.8C1.5 8.4 3.5 4.8 7 4.8c2 0 3.4 1 5 2.8 1.6-1.8 3-2.8 5-2.8 3.5 0 5.5 3.6 4.1 6.9-1.9 4.4-9.1 8.8-9.1 8.8z"/></svg>
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/></svg>
     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M21.5 3 10 14M21.5 3l-7 18-4.5-7-7-4.5z"/></svg>
@@ -384,7 +383,7 @@ function paintAv(sel){document.querySelectorAll(sel).forEach(el=>{if(D.avatar.im
 
 function wireTracks(root){
   root.querySelectorAll('.media').forEach(m=>{
-    const t=m.querySelector('.track'),n=t.children.length,cnt=m.querySelector('.count'),dots=m.parentElement.querySelectorAll(':scope > .dots i');
+    const t=m.querySelector('.track'),n=t.children.length,cnt=m.querySelector('.count'),dots=m.closest('.post').querySelectorAll('.dots i');
     if(n<2)return;let to;
     t.addEventListener('scroll',()=>{const k=Math.round(t.scrollLeft/t.clientWidth);
       if(cnt){cnt.textContent=`${k+1}/${n}`;cnt.style.opacity=1;clearTimeout(to);to=setTimeout(()=>cnt.style.opacity=0,2500)}
