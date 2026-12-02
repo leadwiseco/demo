@@ -37,7 +37,7 @@ svg{display:block}
 /* ============ INSTAGRAM ============ */
 .ig{padding-bottom:calc(56px + var(--safe-b))}
 .ig-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:6px;height:44px;padding:0 14px;background:#fff}
-.ig-top .u{font-weight:700;font-size:20px;letter-spacing:-.2px;display:flex;align-items:center;gap:4px}
+.ig-top .u{-webkit-touch-callout:none;cursor:pointer;font-weight:700;font-size:20px;letter-spacing:-.2px;display:flex;align-items:center;gap:4px}
 .ig-top .sp{flex:1}
 .ig-top .ic{width:26px;height:26px}
 .ig-head{display:flex;align-items:center;gap:22px;padding:6px 16px 0}
@@ -70,6 +70,7 @@ svg{display:block}
 .cell .multi{position:absolute;top:7px;right:7px;width:18px;height:18px;filter:drop-shadow(0 0 2px rgba(0,0,0,.35))}
 .cell.ph{display:grid;place-items:center;color:#b5b5b5;font-size:11px;background:linear-gradient(135deg,#ece9e5,#dcd7d0)}
 .cell:active img{opacity:.85}
+#app.fbon .ig-nav{display:none}
 .ig-nav{position:absolute;left:0;right:0;bottom:0;z-index:6;height:calc(50px + var(--safe-b));padding-bottom:var(--safe-b);
   display:flex;justify-content:space-around;align-items:center;background:#fff;border-top:1px solid #efefef}
 .ig-nav .ic{width:26px;height:26px}
@@ -219,6 +220,13 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 .pinerr{color:#ff6a6a;font-size:13px;min-height:18px;margin-top:8px;text-align:center}
 .lock{position:absolute;inset:0;background:#121010;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:40px;padding:32px;color:#FFFAF5;font-family:"Geist",-apple-system,system-ui,sans-serif}
 .lock>svg{width:96px}.lockf{width:100%;max-width:320px}.lockf h3{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ff6a2b;margin-bottom:8px;font-weight:600}
+.qrfull{position:absolute;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;opacity:0;pointer-events:none;transition:opacity .25s}
+.qrfull.on{opacity:1;pointer-events:auto}
+.qrbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;transform:scale(.94);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
+.qrfull.on .qrbox{transform:none}
+.qrbox img{width:min(78vw,320px);height:auto;margin-bottom:18px}
+.qrbox b{font-size:22px}.qrbox span{color:#737373;font-size:15px}
+.qrfull small{color:#a8a8a8;font-size:12px}
 .hint{position:absolute;z-index:50;left:50%;top:calc(52px + var(--safe-t));transform:translateX(-50%);background:#121010;color:#fff;font-size:12px;padding:7px 12px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .hint.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -255,13 +263,6 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
       <button><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v14h-5l-3 3-3-3H4z"/><circle cx="12" cy="10" r="3"/><path d="M7 16c1-2 3-3 5-3s4 1 5 3"/></svg></button>
     </div>
     <div class="grid" id="igGrid"></div>
-    <nav class="ig-nav">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>
-      <div class="av me" data-av></div>
-    </nav>
   </section>
 
   <!-- FACEBOOK -->
@@ -289,6 +290,14 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
     <div id="fbFeed"></div>
   </section>
 
+    <nav class="ig-nav">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 8h18M8 3l3 5M14 3l3 5"/><path d="M10 11.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>
+      <div class="av me" data-av></div>
+    </nav>
+
   <!-- Feed de IG al tocar un post -->
   <section class="sheet" id="sheet">
     <div class="sh-top"><button class="back" id="shBack"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -306,6 +315,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
     <button data-to="fb"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H8v4h2v8h4v-8h3l1-4h-4V8z"/></svg>Facebook</button>
   </div>
 
+  <div class="qrfull" id="qrfull"><div class="qrbox"><img id="qrImg" alt=""><b>Escanee para agendar</b><span>Una llamada de 15 minutos</span></div><small>Toque para cerrar</small></div>
   <div class="scrim" id="scrim"></div>
   <aside class="notes" id="notes"></aside>
   <div class="hint" id="hint"></div>
@@ -435,7 +445,7 @@ function openLb(i,k){const im=imgs(D.posts[i]),t=$('#lbTrack');
 $('#lbX').onclick=()=>$('#lb').classList.remove('on');
 
 /* ---------- Cambio de red ---------- */
-function go(to){['ig','fb'].forEach(v=>$('#'+v).classList.toggle('off',v!==to));
+function go(to){$('#app').classList.toggle('fbon',to==='fb');['ig','fb'].forEach(v=>$('#'+v).classList.toggle('off',v!==to));
   document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.to===to));
   document.querySelector('meta[name=theme-color]').content='#ffffff'}
 $('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.to)});
@@ -450,6 +460,7 @@ const lista=[...L].sort((a,b)=>(a.ruta||99)-(b.ruta||99));
 const openNotes=()=>{$('#notes').classList.add('on');$('#scrim').classList.add('on')};
 const closeNotes=()=>{$('#notes').classList.remove('on');$('#scrim').classList.remove('on')};
 $('#scrim').onclick=closeNotes;
+$('#qrfull').onclick=()=>$('#qrfull').classList.remove('on');
 // Deslizar el panel hacia abajo para cerrarlo
 let sy=null;$('#notes').addEventListener('touchstart',e=>{if($('#notes').scrollTop<=0)sy=e.touches[0].clientY},{passive:true});
 $('#notes').addEventListener('touchend',e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>70)closeNotes();sy=null});
@@ -464,21 +475,32 @@ $('#notes').innerHTML=`<div class="grab"></div>
   <h3>Oferta</h3><div class="price"><b>${N.oferta.primerMes}</b><span>primer mes · luego ${N.oferta.mensual}/mes</span></div><div style="color:#9b928c;font-size:13px;margin-top:2px">${N.oferta.incluye}</div>
   <h3>Si dice…</h3>${N.objeciones.map(([q,a])=>`<details><summary>“${q}”</summary><p>${a}</p></details>`).join('')}
   <h3>Vista</h3>
-  <label class="tog">Ver su perfil actual (antes)<input type="checkbox" id="tAntes"></label>
   <label class="tog">Ocultar botón Instagram / Facebook<input type="checkbox" id="tSw"></label>
   <h3>Cerrar</h3>
-  <div class="acts"><a class="hot" href="https://wa.me/${N.whatsapp}" target="_blank">WhatsApp</a><a href="${N.agenda}" target="_blank">Agendar 15 min</a><button id="copyLink" style="grid-column:1/-1">Copiar liga solo de este negocio</button></div>
-  ${N.qr?`<div class="qr"><img src="${N.qr}" alt=""><div><b>Que lo escanee</b><span>Aparta una llamada de 15 min en Google Calendar</span></div></div>`:''}`;
-$('#tAntes').onchange=e=>{antes=e.target.checked;renderGrid()};
+  <div class="acts"><a href="${N.agenda}" target="_blank">Agendar 15 min</a>${N.qr?'<button class="hot" id="qrBtn">Mostrar QR</button>':''}</div>
+  <p style="color:#9b928c;font-size:12px;margin-top:10px">Mantén presionado el nombre de usuario para alternar entre su perfil actual y el nuevo.</p>`;
 $('#tSw').onchange=e=>{swHidden=e.target.checked;$('#sw').classList.toggle('hide',swHidden)};
 $('#psel').addEventListener('change',e=>{const id=e.target.value;if(id===ID)return;
   try{localStorage.setItem('ultimo',id)}catch(_){ }
   $('#app').style.opacity=0;setTimeout(()=>{location.search='?p='+encodeURIComponent(id)},150)});
-$('#copyLink').onclick=e=>{const u=location.href.split(/[?#]/)[0]+'?p='+encodeURIComponent(ID)+'&solo';
-  (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>e.target.textContent='Liga copiada ✓',()=>prompt('Liga:',u))};
+if(N.qr){$('#qrImg').src=N.qr;$('#qrBtn').onclick=()=>{closeNotes();$('#qrfull').classList.add('on')}}
 }else{$('#notes').innerHTML='<div class="grab"></div>';pinForm($('#notes'))}
 try{localStorage.setItem('ultimo',ID)}catch(_){ }
 if(SOLO){$('#sw').style.display='';return}
+// Pulsación larga en el nombre de usuario: perfil actual ↔ perfil nuevo
+function cambiarAntes(){
+  const cells=[...$('#igGrid').children],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reduce){antes=!antes;renderGrid();return}
+  const out=cells.map((c,i)=>c.animate([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.9)',filter:'blur(6px)'}],
+    {duration:220,delay:Math.min(i,14)*28,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
+  Promise.all(out.map(a=>a.finished)).then(()=>{antes=!antes;renderGrid();
+    [...$('#igGrid').children].forEach((c,i)=>c.animate([{opacity:0,transform:'scale(1.06)',filter:'blur(6px)'},{opacity:1,transform:'scale(1)',filter:'blur(0)'}],
+      {duration:380,delay:Math.min(i,14)*40,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))});
+}
+function largo(el,fn){let t;el.addEventListener('pointerdown',()=>{t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);fn()},600)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(t)));
+  el.addEventListener('contextmenu',e=>e.preventDefault())}
+largo(document.querySelector('.ig-top .u'),cambiarAntes);
 // Pulsación larga (0.6 s) en cualquier avatar de perfil abre el panel
 let lp;['#igAv','#fbAv'].forEach(s=>{const el=$(s);
   el.addEventListener('pointerdown',()=>{lp=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);openNotes()},600)});
