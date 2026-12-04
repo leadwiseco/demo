@@ -228,6 +228,11 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 .qrbox b{font-size:22px}.qrbox span{color:#737373;font-size:15px}
 .qrfull small{color:#a8a8a8;font-size:12px}
 .ver{color:#5a524d;font-size:10.5px;text-align:center;margin-top:18px;letter-spacing:.04em}
+.price{position:relative;cursor:pointer}
+.price b,.price span{transition:filter .3s,opacity .3s}
+.price.oculto b,.price.oculto span{filter:blur(9px);opacity:.5}
+.price em{position:absolute;left:0;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:#FFFAF5;background:#2a2523;border-radius:14px;padding:6px 12px;opacity:0;pointer-events:none;transition:opacity .25s}
+.price.oculto em{opacity:1}
 .hint{position:absolute;z-index:50;left:50%;top:calc(52px + var(--safe-t));transform:translateX(-50%);background:#121010;color:#fff;font-size:12px;padding:7px 12px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .hint.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -323,34 +328,52 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
-const VERSION_APP='2 dic · 17:57';
+const VERSION_APP='3 dic · 20:14';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
 const imgs=p=>Array.isArray(p.img)?p.img:[p.img];
 const fmt=n=>typeof n==='number'?n.toLocaleString('es-MX'):n;
 
-/* Avatar */
-document.querySelectorAll('[data-av]').forEach(el=>{
-  if(D.avatar.img){el.style.backgroundImage=`url("${I(D.avatar.img)}")`}
-  else{el.textContent=D.avatar.letra;el.style.background=D.avatar.fondo;el.style.color=D.avatar.color}
-});
-
-/* ---------- Instagram ---------- */
+/* Perfil: nuevo (D.ig, D.fb, D.avatar) o actual (D.actual: lo que el negocio tiene hoy).
+   Lo que falte en "actual" se toma del nuevo, salvo destacadas (vacías), portada (gris) y foto (letra en gris). */
+let antes=false;
+const A=D.actual||{};
+function perfil(){
+  if(!antes)return {ig:D.ig,fb:D.fb,avatar:D.avatar};
+  return {ig:{...D.ig,destacadas:[],...(A.ig||{})},fb:{...D.fb,portada:null,...(A.fb||{})},
+    avatar:A.avatar||{letra:D.avatar.letra,fondo:'#d6d1cc',color:'#7a726d'}};
+}
+function paintAv(sel){const av=perfil().avatar;document.querySelectorAll(sel).forEach(el=>{
+  if(av.img){el.textContent='';el.style.background='';el.style.backgroundImage=`url("${I(av.img)}")`}
+  else{el.style.backgroundImage='';el.textContent=av.letra;el.style.background=av.fondo;el.style.color=av.color}})}
+function renderPerfil(){
+  const {ig,fb}=perfil();
+  paintAv('[data-av]');
+  $('#igUser').textContent=ig.usuario;
+  $('#sPosts').textContent=fmt(ig.stats.posts);$('#sSeg').textContent=fmt(ig.stats.seguidores);$('#sSdos').textContent=fmt(ig.stats.seguidos);
+  $('#igBio').innerHTML=`<div class="n">${ig.nombre}</div>${ig.categoria?`<div class="c">${ig.categoria}</div>`:''}${(ig.bio||[]).map(l=>`<div>${l}</div>`).join('')}`+
+    (ig.liga?`<a><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>${ig.liga}</a>`:'');
+  $('#igHl').innerHTML=(ig.destacadas||[]).map(h=>`<div class="hl"><i><span style="background-image:url('${I(h.img)}')"></span></i>${h.nombre}</div>`).join('');
+  $('#igHl').style.display=(ig.destacadas||[]).length?'':'none';
+  $('#fbTop').textContent=fb.nombre;$('#fbName').textContent=fb.nombre;$('#fbSeg').textContent=fb.seguidores;$('#fbCat').textContent=fb.categoria;
+  $('#fbCover').style.backgroundImage=fb.portada?`url("${I(fb.portada)}")`:'linear-gradient(135deg,#e4e0db,#cfc9c2)';
+  $('#fbDet').innerHTML=(fb.detalles||[]).map(([k,t])=>`<div class="det"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${detIc[k]||detIc.info}</svg><span>${t}</span></div>`).join('');
+  $('#fbDet').parentElement.style.display=(fb.detalles||[]).length?'':'none';
+}
+const detIc={pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  chat:'<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>'};
+renderPerfil();
 const ig=D.ig;
-$('#igUser').textContent=ig.usuario;
-$('#sPosts').textContent=fmt(ig.stats.posts);$('#sSeg').textContent=fmt(ig.stats.seguidores);$('#sSdos').textContent=fmt(ig.stats.seguidos);
-$('#igBio').innerHTML=`<div class="n">${ig.nombre}</div><div class="c">${ig.categoria}</div>${ig.bio.map(l=>`<div>${l}</div>`).join('')}`+
-  (ig.liga?`<a><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>${ig.liga}</a>`:'');
-$('#igHl').innerHTML=ig.destacadas.map(h=>`<div class="hl"><i><span style="background-image:url('${I(h.img)}')"></span></i>${h.nombre}</div>`).join('');
 $('#follow').onclick=e=>{const b=e.currentTarget,on=b.classList.toggle('follow');b.textContent=on?'Seguir':'Siguiendo'};
 
-let antes=false;
 const multiIc='<svg class="multi" viewBox="0 0 24 24" fill="#fff"><path d="M8 3h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 7v12a2 2 0 0 0 2 2h12" stroke="#fff" stroke-width="1.6" fill-opacity="1"/></svg>';
 function renderGrid(){
   const g=$('#igGrid');
   if(antes){
-    const a=D.antes.length?D.antes:Array(12).fill(null);
+    const act=A.posts||D.antes||[];const a=act.length?act:Array(12).fill(null);
     g.innerHTML=a.map(f=>f?`<div class="cell"><img src="${I(f)}" alt=""></div>`:`<div class="cell ph">publicación actual</div>`).join('');
     return;
   }
@@ -381,7 +404,6 @@ function postHTML(p,i){
 $('#shUser').textContent=ig.usuario.toUpperCase();
 $('#shFeed').innerHTML=D.posts.map(postHTML).join('');
 paintAv('#shFeed [data-av2]');
-function paintAv(sel){document.querySelectorAll(sel).forEach(el=>{if(D.avatar.img)el.style.backgroundImage=`url("${I(D.avatar.img)}")`;else{el.textContent=D.avatar.letra;el.style.background=D.avatar.fondo;el.style.color=D.avatar.color}})}
 
 function wireTracks(root){
   root.querySelectorAll('.media').forEach(m=>{
@@ -412,20 +434,12 @@ function openSheet(i){const s=$('#sheet');s.classList.add('on');
 $('#shBack').onclick=()=>$('#sheet').classList.remove('on');
 
 /* ---------- Facebook ---------- */
-const fb=D.fb;
-$('#fbTop').textContent=fb.nombre;$('#fbName').textContent=fb.nombre;$('#fbSeg').textContent=fb.seguidores;$('#fbCat').textContent=fb.categoria;
-$('#fbCover').style.backgroundImage=`url("${I(fb.portada)}")`;
-const detIc={pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
-  chat:'<path d="M20.5 12a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.1-4.2A8.5 8.5 0 1 1 20.5 12z"/>',
-  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.1"/>'};
-$('#fbDet').innerHTML=fb.detalles.map(([k,t])=>`<div class="det"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${detIc[k]||detIc.info}</svg><span>${t}</span></div>`).join('');
 const fbFecha=f=>f.replace(/^(\d+) h$/,'$1 h').replace('d','d').replace('sem','sem');
 /* Perfil actual en FB: antesFb [{img,texto,fecha}] · si no hay, las imágenes de "antes" · si no, recuadros grises */
 function fbList(){
   if(!antes)return D.posts;
-  if(D.antesFb&&D.antesFb.length)return D.antesFb;
-  if(D.antes&&D.antes.length)return D.antes.map(f=>({img:f,texto:'',fecha:'2 sem',likes:6}));
+  const fp=A.fbPosts||D.antesFb||[];if(fp.length)return fp;
+  const ip=A.posts||D.antes||[];if(ip.length)return ip.map(f=>({img:f,texto:'',fecha:'2 sem',likes:6}));
   return Array(4).fill({img:null,texto:'',fecha:'1 mes',likes:4});
 }
 function renderFb(){
@@ -433,7 +447,7 @@ $('#fbFeed').innerHTML=fbList().map((p,i)=>{const im=p.img?imgs(p):[];p.likes=p.
   const media=!im.length?`<div class="single"><div class="cell ph" style="aspect-ratio:4/5;width:100%">publicación actual</div></div>`:im.length>1
     ?`<div class="collage" data-i="${i}"><div class="big"><img src="${I(im[0])}" alt="" loading="lazy" data-k="0"></div>${im.slice(1,3).map((f,k)=>`<div class="sm"><img src="${I(f)}" alt="" loading="lazy" data-k="${k+1}">${k===1&&im.length>3?`<span class="more">+${im.length-3}</span>`:''}</div>`).join('')}</div>`
     :`<div class="single" data-i="${i}"><img src="${I(im[0])}" alt="" loading="lazy" data-k="0"></div>`;
-  return `<article class="fb-card fb-post"><div class="ph"><div class="av" data-av3></div><div><b>${fb.nombre}</b><small>${fbFecha(p.fecha)} · <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></small></div></div>
+  return `<article class="fb-card fb-post"><div class="ph"><div class="av" data-av3></div><div><b>${perfil().fb.nombre}</b><small>${fbFecha(p.fecha)} · <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></small></div></div>
   ${p.texto?`<div class="tx">${p.texto}</div>`:''}${media}
   <div class="fb-react"><span class="r"><i><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff"><path d="M2 21h3V10H2zM22 11a2 2 0 0 0-2-2h-6.3l1-4.6L13.2 2 7 8.6V21h11a2 2 0 0 0 1.8-1.2l2.2-6.1z"/></svg></i><span data-fbl="${Math.round(p.likes*.6)}">${Math.round(p.likes*.6)}</span></span><span>${(n=>n+(n>1?' comentarios':' comentario'))(Math.max(1,Math.round(p.likes/14)))}</span></div>
   <div class="fb-acts"><button class="fbl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 21H3V10h4zM7 10l5-7c1.5 0 2.5 1.2 2 3l-1 3h6a2 2 0 0 1 2 2.4l-1.5 7A2 2 0 0 1 17.5 21H7"/></svg>Me gusta</button>
@@ -468,9 +482,10 @@ $('#sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go
 const N=D.notas;let swHidden=false;
 const ETAPA={'por visitar':'#9b928c','demo lista':'#E9A23B','enseñada':'#ff6a2b','cliente':'#3fb37f','descartado':'#5a524d'};
 const lista=[...L].sort((a,b)=>(a.ruta||99)-(b.ruta||99));
-const openNotes=()=>{$('#notes').classList.add('on');$('#scrim').classList.add('on')};
+const openNotes=()=>{$('#price')?.classList.add('oculto');$('#notes').classList.add('on');$('#scrim').classList.add('on')};
 const closeNotes=()=>{$('#notes').classList.remove('on');$('#scrim').classList.remove('on')};
 $('#scrim').onclick=closeNotes;
+document.addEventListener('click',e=>{const p=e.target.closest('#price');if(p)p.classList.toggle('oculto')});
 $('#qrfull').onclick=()=>$('#qrfull').classList.remove('on');
 // Deslizar el panel hacia abajo para cerrarlo
 let sy=null;$('#notes').addEventListener('touchstart',e=>{if($('#notes').scrollTop<=0)sy=e.touches[0].clientY},{passive:true});
@@ -483,7 +498,7 @@ $('#notes').innerHTML=`<div class="grab"></div>
     <select id="psel" aria-label="Cambiar de prospecto">${lista.map(y=>`<option value="${y.id}"${y.id===ID?' selected':''}>${y.ruta?y.ruta+' · ':''}${y.nombre} — ${y.etapa}</option>`).join('')}</select></div>`})()}</div>
   <div class="row"><div class="chip"><small>Giro</small>${N.giro}</div><div class="chip"><small>Zona</small>${N.zona}</div><div class="chip"><small>Puntaje</small>${N.puntaje}</div></div>
   <h3>Lo que vimos</h3><ul>${N.problemas.map(p=>`<li>${p}</li>`).join('')}</ul>
-  <h3>Oferta</h3><div class="price"><b>${N.oferta.primerMes}</b><span>primer mes · luego ${N.oferta.mensual}/mes</span></div><div style="color:#9b928c;font-size:13px;margin-top:2px">${N.oferta.incluye}</div>
+  <h3>Oferta</h3><div class="price oculto" id="price"><b>${N.oferta.primerMes}</b><span>primer mes · luego ${N.oferta.mensual}/mes</span><em>Toca para ver</em></div><div style="color:#9b928c;font-size:13px;margin-top:2px">${N.oferta.incluye}</div>
   <h3>Si dice…</h3>${N.objeciones.map(([q,a])=>`<details><summary>“${q}”</summary><p>${a}</p></details>`).join('')}
   <h3>Vista</h3>
   <label class="tog">Ocultar botón Instagram / Facebook<input type="checkbox" id="tSw"></label>
@@ -502,13 +517,14 @@ if(SOLO){$('#sw').style.display='';return}
 // Pulsación larga en el nombre de usuario: perfil actual ↔ perfil nuevo
 function cambiarAntes(){
   const fbOn=$('#app').classList.contains('fbon'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const items=()=>[...(fbOn?$('#fbFeed'):$('#igGrid')).children];
-  const swap=()=>{antes=!antes;renderGrid();renderFb()};
+  const items=()=>fbOn?[$('#fbCover'),$('.fb-id'),$('#fbDet').parentElement,...$('#fbFeed').children]
+                       :[$('.ig-head'),$('#igBio'),$('#igHl'),...$('#igGrid').children];
+  const swap=()=>{antes=!antes;renderPerfil();renderGrid();renderFb()};
   if(reduce){swap();return}
   const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
   const out=items().filter(vis).map((c,i)=>c.animate([{opacity:1,transform:'scale(1)',filter:'blur(0)'},{opacity:0,transform:'scale(.94)',filter:'blur(6px)'}],
     {duration:220,delay:i*(fbOn?60:28),easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}));
-  Promise.all(out.map(a=>a.finished)).then(()=>{swap();
+  Promise.all(out.map(a=>a.finished)).then(()=>{swap();out.forEach(a=>a.cancel());
     items().filter(vis).forEach((c,i)=>c.animate([{opacity:0,transform:fbOn?'translateY(18px)':'scale(1.06)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0)'}],
       {duration:fbOn?440:380,delay:i*(fbOn?90:40),easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))});
 }
