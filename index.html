@@ -261,6 +261,14 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 .price.oculto b,.price.oculto span{filter:blur(9px);opacity:.5}
 .price em{position:absolute;left:0;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:#FFFAF5;background:#2a2523;border-radius:14px;padding:6px 12px;opacity:0;pointer-events:none;transition:opacity .25s}
 .price.oculto em{opacity:1}
+.price.etapas{display:block}
+.price .et{padding:8px 0;border-top:1px solid #2a2523}
+.price .et:first-child{border-top:0;padding-top:2px}
+.price .et small{display:block;font-size:12px;color:#9b928c;margin-bottom:2px;transition:filter .3s,opacity .3s}
+.price .et div{display:flex;align-items:baseline;gap:10px}
+.price.oculto .et small{filter:blur(5px);opacity:.5}
+.price.etapas em{top:50%}
+.regla{color:#9b928c;font-size:13px;line-height:1.45;margin-top:6px}
 .hint{position:absolute;z-index:50;left:50%;top:calc(52px + var(--safe-t));transform:translateX(-50%);background:#121010;color:#fff;font-size:12px;padding:7px 12px;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .hint.on{opacity:.92}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
@@ -368,7 +376,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
-const VERSION_APP='9 dic · 17:43';
+const VERSION_APP='9 dic · 18:07';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
@@ -583,7 +591,9 @@ $('#notes').innerHTML=`<div class="grab"></div>
     <select id="psel" aria-label="Cambiar de prospecto">${lista.map(y=>`<option value="${y.id}"${y.id===ID?' selected':''}>${y.ruta?y.ruta+' · ':''}${y.nombre} — ${y.etapa}</option>`).join('')}</select></div>`})()}</div>
   <div class="row"><div class="chip"><small>Giro</small>${N.giro}</div><div class="chip"><small>Zona</small>${N.zona}</div><div class="chip"><small>Puntaje</small>${N.puntaje}</div></div>
   <h3>Lo que vimos</h3><ul>${N.problemas.map(p=>`<li>${p}</li>`).join('')}</ul>
-  <h3>Oferta</h3><div class="price oculto" id="price"><b>${N.oferta.primerMes}</b><span>primer mes · luego ${N.oferta.mensual}/mes</span><em>Toca para ver</em></div><div style="color:#9b928c;font-size:13px;margin-top:2px">${N.oferta.incluye}</div>
+  <h3>Oferta · ${N.oferta.incluye}</h3>${N.oferta.etapas
+    ?`<div class="price etapas oculto" id="price">${N.oferta.etapas.map(e=>`<div class="et"><small>${e.nombre}</small><div><b>${e.lista}</b><span>lista · piso ${e.piso}</span></div></div>`).join('')}<em>Toca para ver</em></div>${N.oferta.regla?`<p class="regla">${N.oferta.regla}</p>`:''}`
+    :`<div class="price oculto" id="price"><b>${N.oferta.primerMes}</b><span>primer mes · luego ${N.oferta.mensual}/mes</span><em>Toca para ver</em></div>`}
   <h3>Si dice…</h3>${N.objeciones.map(([q,a])=>`<details><summary>“${q}”</summary><p>${a}</p></details>`).join('')}
   <h3>Vista</h3>
   <label class="tog">Ocultar botón Instagram / Facebook<input type="checkbox" id="tSw"></label>
