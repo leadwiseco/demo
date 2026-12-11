@@ -123,6 +123,10 @@ svg{display:block}
 #fb.nofb .fb-card,#fb.nofb #fbFeed{display:none}
 #fb.nofb #fbNada{display:flex}
 #fb.nofb{background:#fff}
+/* Perfil actual sin Instagram (actual.ig: null) */
+#igNada{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:120px 36px 40px;color:#737373;font-size:15px;line-height:1.4}
+#igNada b{color:#000;font-size:20px}#igNada svg{width:64px;height:64px;color:#c7c7c7;margin-bottom:10px}
+#ig.noig>:not(.ig-top):not(#igNada){display:none!important}#ig.noig #igNada{display:flex}
 .cover{height:210px;background-size:cover;background-position:center 30%}
 .fb-id{padding:0 14px 14px}
 .fb-id .av{width:128px;height:128px;font-size:56px;border:4px solid #fff;margin-top:-64px;position:relative}
@@ -306,6 +310,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="margin-left:14px"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </div>
+    <div id="igNada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><b>Sin resultados</b><span id="igNadaTx"></span></div>
     <div class="ig-head">
       <div class="ring"><div class="av" data-av id="igAv"></div></div>
       <div class="ig-stats">
@@ -398,7 +403,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
-const VERSION_APP='10 dic · 18:33';
+const VERSION_APP='11 dic · 13:06';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
@@ -426,6 +431,10 @@ function renderPerfil(){
     (ig.liga?`<a><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>${ig.liga}</a>`:'');
   $('#igHl').innerHTML=(ig.destacadas||[]).map((h,i)=>`<div class="hl"${(h.historias||[]).length?` data-h="${i}"`:''}><i><span style="background-image:url('${I(h.img)}')"></span></i>${h.nombre}</div>`).join('');
   $('#igHl').style.display=(ig.destacadas||[]).length?'':'none';
+  const sinIg=antes&&A.ig===null;   // hoy no tiene Instagram
+  $('#ig').classList.toggle('noig',sinIg);
+  $('#igNadaTx').textContent=`No encontramos ninguna cuenta de «${D.ig.nombre}».`;
+  if(sinIg)$('#igUser').textContent='Buscar';
   const sinFb=antes&&A.fb===null;   // hoy no tiene página de Facebook
   $('#fb').classList.toggle('nofb',sinFb);
   $('#fbNadaTx').textContent=`No encontramos ninguna página de «${D.fb.nombre}».`;
@@ -637,7 +646,7 @@ if(SOLO){$('#sw').style.display='';return}
 function cambiarAntes(){
   const fbOn=$('#app').classList.contains('fbon'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const items=()=>fbOn?[$('#fbNada'),$('#fbCover'),$('.fb-id'),$('#fbDet').parentElement,...$('#fbFeed').children]
-                       :[$('.ig-head'),$('#igBio'),$('#igHl'),...$('#igGrid').children];
+                       :[$('#igNada'),$('.ig-head'),$('#igBio'),$('#igHl'),...$('#igGrid').children];
   const swap=()=>{antes=!antes;renderPerfil();renderGrid();renderFb()};
   if(reduce){swap();return}
   const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
@@ -650,7 +659,7 @@ function cambiarAntes(){
 function largo(el,fn){let t;el.addEventListener('pointerdown',()=>{t=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);fn()},600)});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(t)));
   el.addEventListener('contextmenu',e=>e.preventDefault())}
-largo(document.querySelector('.ig-top .u'),cambiarAntes);largo($('#fbTop'),cambiarAntes);largo($('#fbName'),cambiarAntes);largo($('#fbNada'),cambiarAntes);
+largo(document.querySelector('.ig-top .u'),cambiarAntes);largo($('#fbTop'),cambiarAntes);largo($('#fbName'),cambiarAntes);largo($('#fbNada'),cambiarAntes);largo($('#igNada'),cambiarAntes);
 // Pulsación larga (0.6 s) en cualquier avatar de perfil abre el panel
 let lp;['#igAv','#fbAv'].forEach(s=>{const el=$(s);
   el.addEventListener('pointerdown',()=>{lp=setTimeout(()=>{navigator.vibrate&&navigator.vibrate(15);openNotes()},600)});
