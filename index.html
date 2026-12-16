@@ -382,7 +382,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
   <section class="story" id="story" aria-label="Historia">
     <div class="pic"><img id="stImg" alt=""></div>
     <div class="bars" id="stBars"></div>
-    <div class="hd"><div class="av" data-avs></div><span id="stName"></span><small id="stHl"></small><span class="sp"></span>
+    <div class="hd"><div class="av" id="stAv"></div><span id="stHl"></span><span class="sp"></span>
       <button id="stX" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="ft"><span>Enviar mensaje</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-8-4.6-8-10.6A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.9c0 6-8 10.6-8 10.6z"/></svg>
@@ -403,7 +403,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
-const VERSION_APP='15 dic · 19:15';
+const VERSION_APP='15 dic · 19:19';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
@@ -556,7 +556,7 @@ const DUR=5500;
 let st=null;   // {hs, h, k, t, paused, raf}
 function stShow(){
   const H=st.hs[st.h],n=H.historias.length;
-  $('#stImg').src=I(H.historias[st.k]);$('#stHl').textContent=H.nombre;
+  $('#stImg').src=I(H.historias[st.k]);$('#stHl').textContent=H.nombre;$('#stAv').style.backgroundImage=`url('${I(H.img)}')`;
   $('#stBars').innerHTML=H.historias.map((_,j)=>`<i><b style="width:${j<st.k?100:0}%"></b></i>`).join('');
   // precargar la siguiente
   const sig=H.historias[st.k+1]||(st.hs[st.h+1]&&st.hs[st.h+1].historias[0]);if(sig)(new Image).src=I(sig);
@@ -577,7 +577,7 @@ function stPrev(){if(st.k>0)st.k--;
   else{let h=st.h-1;while(h>=0&&!(st.hs[h].historias||[]).length)h--;if(h<0){st.k=0}else{st.h=h;st.k=st.hs[h].historias.length-1}}
   stShow()}
 function openStory(h){const hs=perfil().ig.destacadas||[];if(!(hs[h]?.historias||[]).length)return;
-  st={hs,h,k:0,t:0,paused:false};$('#stName').textContent=perfil().ig.usuario;paintAv('[data-avs]');
+  st={hs,h,k:0,t:0,paused:false};
   stShow();$('#story').classList.add('on');st.raf=requestAnimationFrame(n=>{st.last=n;stTick(n)})}
 function closeStory(){if(!st)return;cancelAnimationFrame(st.raf);st=null;$('#story').classList.remove('on')}
 $('#igHl').addEventListener('click',e=>{const h=e.target.closest('.hl[data-h]');if(h)openStory(+h.dataset.h)});
