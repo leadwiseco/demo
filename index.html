@@ -403,7 +403,7 @@ details p{padding:0 0 12px;color:#cfc6bf;font-size:14px;line-height:1.45}
 </div>
 
 <script>
-const VERSION_APP='15 dic · 19:19';
+const VERSION_APP='15 dic · 19:35';
 function init(D,L,ID,SOLO){
 document.title=D.ig.usuario;
 const $=s=>document.querySelector(s), I=f=>f.includes('/')?f:D.img+f;
@@ -566,7 +566,7 @@ function stTick(now){
   if(!st)return;
   if(!st.paused&&document.visibilityState==='visible'){st.t+=now-st.last;
     const b=$('#stBars').children[st.k]?.firstChild;if(b)b.style.width=Math.min(100,st.t/DUR*100)+'%';
-    if(st.t>=DUR){stNext();}}
+    if(st.t>=DUR){stNext();if(!st)return}}
   st.last=now;st.raf=requestAnimationFrame(stTick);
 }
 function stNext(){const H=st.hs[st.h];
