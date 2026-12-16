@@ -216,8 +216,8 @@ svg{display:block}
 
 .home{position:absolute;inset:0;display:none;flex-direction:column;background:#fff;color:#000;padding-top:var(--safe-t)}
 #app.inicio .home{display:flex}
-.hh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px 12px 20px}
-.hh>svg{width:54px;flex:none}
+.hh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px 12px}
+.ind{display:flex;align-items:center;gap:5px;height:46px;margin-left:-8px;padding-right:8px;color:#000;flex:none}.ind svg{width:54px}.ind svg:first-child{width:22px}
 .modo{position:relative;display:grid;grid-template-columns:1fr 1fr;width:226px;height:46px;padding:4px;border-radius:23px;background:var(--niebla)}
 .modo::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:19px;background:#000;transition:transform .32s var(--suave)}
 .modo.r::before{transform:translateX(100%)}
@@ -349,7 +349,7 @@ details p{padding:0 0 14px;font-size:15px;line-height:1.5}
 .lock>svg{position:relative;width:104px}.lockf{position:relative;width:100%}
 .pinf h3{font-size:34px;margin:0 0 6px}.pinf>p:first-of-type{font-size:16px;line-height:1.45;margin-bottom:18px}
 .notes .pinf h3{font-size:26px}
-.pin-i{width:100%;height:56px;border-radius:28px;border:2px solid transparent;background:#fff;color:#000;font:600 22px Geist,sans-serif;letter-spacing:.3em;text-align:center;outline:none;user-select:text;-webkit-user-select:text}
+.pin-i{width:100%;height:56px;border-radius:28px;border:2px solid transparent;background:#fff;color:#000;font:600 22px Geist,sans-serif;letter-spacing:.08em;text-align:center;outline:none;user-select:text;-webkit-user-select:text}
 .pin-i:focus{border-color:var(--cielo)}.pin-i::placeholder{letter-spacing:0;font-weight:500;color:var(--gris)}
 .pinok{width:100%;background:#000;color:#fff;margin-top:10px}.notes .pinok{background:var(--grafito)}
 .pinerr{font-size:15px;font-weight:600;min-height:22px;margin-top:10px;text-align:center}
@@ -470,7 +470,7 @@ details p{padding:0 0 14px;font-size:15px;line-height:1.5}
 </div>
 
 <script>
-const VERSION_APP='15 dic · 21:10';
+const VERSION_APP='15 dic · 21:14';
 const BASE=VERSION_APP==='local'?'app/':'';   // publicado, mapa.js queda junto a la página
 /* ============ LeadWise: datos que se guardan en este celular ============ */
 const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}};
@@ -537,7 +537,7 @@ function inicio(L){
   let c=ctxDe();if(c.m==='ruta'&&!R.some(r=>r.id===c.k))c=R[0]?{m:'ruta',k:R[0].id,i:0}:{m:'seg',k:'Todos'};
   if(c.m==='seg'&&c.k!=='Todos'&&!L.some(x=>x.seg===c.k))c={m:'seg',k:'Todos'};
   const pon=n=>{c=n;guardar('ctx',c);if(n.m==='ruta')guardar('ultRuta',n)};
-  H.innerHTML=`<header class="hh">${LOGO}<div class="modo" role="tablist" aria-label="Ver clientes por"><button role="tab" data-m="seg">${ic('gente')}Segmento</button><button role="tab" data-m="ruta">${ic('pin')}Ruta</button></div></header><div id="hv"></div>`;
+  H.innerHTML=`<header class="hh"><a class="ind" href="https://leadwise.mx/indice/" aria-label="Volver al índice">${ic('izq')}${LOGO}</a><div class="modo" role="tablist" aria-label="Ver clientes por"><button role="tab" data-m="seg">${ic('gente')}Segmento</button><button role="tab" data-m="ruta">${ic('pin')}Ruta</button></div></header><div id="hv"></div>`;
   const V=qs('#hv');
   H.querySelector('.modo').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===c.m)return;
     if(b.dataset.m==='ruta'){if(!R.length)return aviso('Todavía no hay rutas');pon(leer('ultRuta',{m:'ruta',k:R[0].id,i:0}));if(!R.some(r=>r.id===c.k))pon({m:'ruta',k:R[0].id,i:0})}
@@ -978,26 +978,35 @@ void main(){vec2 uv=gl_FragCoord.xy/uR,p=vec2(uv.x*uR.x/uR.y,uv.y)*1.5*.55;
 
 /* ---------- Carga ----------
    Local: prospectos/lista.js llama LISTA([...]) y cada datos.js trae sus notas.
-   Publicado: lista.js llama PRIVADO({...}) con la ruta y las notas cifradas (PIN). */
+   Publicado: clientes.js llama PRIVADO({...}) con clientes, rutas y notas cifrados con la llave del índice (leadwise.mx/indice).
+   Las dos apps comparten esa llave en el teléfono: se entra una sola vez. */
 (()=>{
   const q=new URLSearchParams(location.search),SOLO=q.has('solo');
   let L=null,D=null,PRIV=null;window.RUTAS=r=>window.RUTAS_D=r;window.LISTA=l=>L=l;window.PROSPECTO=d=>D=d;window.PRIVADO=p=>PRIV=p;
   const load=(src,ok,bad)=>{const s=document.createElement('script');s.src=src;s.onload=ok;
     s.onerror=bad||(()=>{document.body.innerHTML='<p style="padding:40px;font:16px system-ui">No encontré '+src+'</p>'});document.head.appendChild(s)};
   const b64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
-  async function abrir(pin){try{
-    const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
-    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(PRIV.salt),iterations:PRIV.it,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(PRIV.iv)},k,b64(PRIV.data))))}catch(e){return null}}
+  /* Misma caja y misma ruta que usa el índice (web/indice/en-linea). Si cambia allá, cambia aquí */
+  const CAJA='leadwise-llave',LLAVE=location.origin+'/indice/llave';
+  const leeLlave=async()=>{try{const r=await(await caches.open(CAJA)).match(LLAVE);return r?await r.arrayBuffer():null}catch(_){return null}};
+  async function abrir(bits){try{
+    const k=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(PRIV.iv)},k,b64(PRIV.data))))}catch(_){return null}}
+  async function derivar(c){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveBits']);
+    return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64(PRIV.sal),iterations:PRIV.it},m,256)}
   window.pinForm=el=>{
-    el.insertAdjacentHTML('beforeend',`<div class="pinf"><h3>Tus clientes</h3>
-      <p>Escribe tu PIN para ver tus rutas y notas en este celular.</p>
-      <input class="pin-i" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="PIN" aria-label="PIN">
-      <button class="bt pinok">Entrar</button><p class="pinerr" role="alert"></p></div>`);
-    const inp=el.querySelector('.pin-i'),err=el.querySelector('.pinerr');
-    const go=async()=>{err.textContent='';const r=await abrir(inp.value);
-      if(r){try{localStorage.setItem('pin',inp.value)}catch(_){ }location.reload()}else{err.textContent='Ese PIN no es. Inténtalo otra vez';inp.select()}};
-    el.querySelector('.pinok').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+    el.insertAdjacentHTML('beforeend',`<form class="pinf"><h3>Tus clientes</h3>
+      <p>Entra con la contraseña del índice. Solo la pide una vez en este teléfono.</p>
+      <input type="text" name="username" autocomplete="username" value="LeadWise" hidden>
+      <input class="pin-i" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="Contraseña" aria-label="Contraseña" required>
+      <button class="bt pinok">Entrar</button><p class="pinerr" role="alert"></p></form>`);
+    const f=el.querySelector('.pinf'),inp=el.querySelector('.pin-i'),err=el.querySelector('.pinerr'),b=el.querySelector('.pinok');
+    f.onsubmit=async e=>{e.preventDefault();err.textContent='';b.disabled=true;b.textContent='Abriendo';
+      try{const bits=await derivar(inp.value);
+        if(await abrir(bits)){await(await caches.open(CAJA)).put(LLAVE,new Response(bits));location.reload();return}
+        err.textContent='Contraseña incorrecta'}
+      catch(_){err.textContent='No se pudo abrir. Usa Safari o Chrome sin modo privado'}
+      b.disabled=false;b.textContent='Entrar';inp.select()};
   };
   const elegir=lista=>{const id=q.get('p');return lista.some(x=>x.id===id)?id:null};   // sin cliente en la liga → inicio
   function abrirProspecto(id,lista,notas){
@@ -1007,10 +1016,10 @@ void main(){vec2 uv=gl_FragCoord.xy/uR,p=vec2(uv.x*uR.x/uR.y,uv.y)*1.5*.55;
     $app=document.getElementById('app');$app.innerHTML=`<div class="lock lw"><canvas id="liq"></canvas>${LOGO}<div class="lockf"></div></div>`;liquido();
     pinForm($app.querySelector('.lockf'))}
   let $app;
-  load('prospectos/lista.js',async()=>{
+  load(VERSION_APP==='local'?'prospectos/lista.js':'prospectos/clientes.js',async()=>{
     if(L){const id=elegir(L);const go=()=>{if(id)abrirProspecto(id,L,null);else if(SOLO)document.body.innerHTML='';else inicio(L)};load('prospectos/rutas.js',go,go);return}   // modo local
-    let pin=null;try{pin=localStorage.getItem('pin')}catch(_){ }
-    const r=pin&&!SOLO?await abrir(pin):null;
+    try{localStorage.removeItem('pin')}catch(_){ }   // el PIN anterior ya no se usa
+    const bits=SOLO?null:await leeLlave(),r=bits&&await abrir(bits);
     if(r){window.RUTAS_D=r.rutas||[];const id=elegir(r.lista);if(id)abrirProspecto(id,r.lista,r.notas);else inicio(r.lista);return}
     const id=q.get('p');
     if(id)abrirProspecto(id,[],null);else candado();
