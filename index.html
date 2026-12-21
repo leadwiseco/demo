@@ -218,10 +218,10 @@ svg{display:block}
 #app.inicio .home{display:flex}
 .hh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px 12px}
 .ind{display:flex;align-items:center;gap:5px;height:46px;margin-left:-8px;padding-right:8px;color:#000;flex:none}.ind svg{width:54px}.ind svg:first-child{width:22px}
-.modo{position:relative;display:grid;grid-template-columns:1fr 1fr;width:226px;height:46px;padding:4px;border-radius:23px;background:var(--niebla)}
-.modo::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:19px;background:#000;transition:transform .32s var(--suave)}
-.modo.r::before{transform:translateX(100%)}
-.modo button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:15px;color:var(--gris);transition:color .2s}
+.modo{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;width:258px;height:46px;padding:4px;border-radius:23px;background:var(--niebla)}
+.modo::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:19px;background:#000;transition:transform .32s var(--suave)}
+.modo.r::before{transform:translateX(100%)}.modo.c::before{transform:translateX(200%)}
+.modo button{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:600;font-size:14px;color:var(--gris);transition:color .2s}
 .modo button[aria-selected=true]{color:#fff}
 .modo svg{width:16px;height:16px}
 #hv{flex:1;min-height:0;position:relative}
@@ -289,6 +289,7 @@ svg{display:block}
 .tl .mi{font-size:14px;color:var(--gris);flex:none;font-variant-numeric:tabular-nums}
 .lug{margin:6px -20px 0}
 .lug>button,.lug>a{display:flex;align-items:center;gap:14px;width:100%;padding:8px 20px;text-align:left;color:inherit;text-decoration:none}
+.lug>.acrm{display:inline-flex;width:auto;height:36px;margin:0 0 8px 86px;padding:0 14px;gap:6px;border-radius:18px;background:var(--niebla);font-weight:600;font-size:14px;color:#000}.acrm svg{width:15px;height:15px}
 .lug .th{width:52px;height:65px}
 .lug .sin{display:grid;place-items:center;color:#8b8e95}.lug .sin svg{width:22px;height:22px}
 .lug .ve{flex:none;font-weight:600;font-size:15px;color:var(--marino)}
@@ -470,7 +471,7 @@ details p{padding:0 0 14px;font-size:15px;line-height:1.5}
 </div>
 
 <script>
-const VERSION_APP='20 dic · 20:46';
+const VERSION_APP='21 dic · 16:55';
 const BASE=VERSION_APP==='local'?'app/':'';   // publicado, mapa.js queda junto a la página
 /* ============ LeadWise: datos que se guardan en este celular ============ */
 const leer=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(_){return d}};
@@ -509,6 +510,7 @@ const IC={
   ok:'<path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>',
   izq:'<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
   der:'<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  crm:'<path d="M4 3.5h16A2.5 2.5 0 0 1 22.5 6v10a2.5 2.5 0 0 1-2.5 2.5h-9.2L6 22v-3.5H4A2.5 2.5 0 0 1 1.5 16V6A2.5 2.5 0 0 1 4 3.5z"/>',
   todos:'<rect x="2.500" y="2.500" width="8.500" height="8.500" rx="2.600"/><rect x="13" y="2.500" width="8.500" height="8.500" rx="2.600"/><rect x="2.500" y="13" width="8.500" height="8.500" rx="2.600"/><rect x="13" y="13" width="8.500" height="8.500" rx="2.600"/>'};
 const ic=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC[k]}</svg>`;
 const LOGO='<svg viewBox="0 0 151.69 65.64" fill="currentColor" role="img" aria-label="LeadWise"><polygon points="41.89 65.64 23.89 65.64 0 0 18 0 41.89 65.64"/><polygon points="151.69 0 127.8 65.64 107.57 65.64 93.64 27.36 79.71 65.64 59.89 65.64 36 0 54 0 69.8 43.41 84.64 2.63 85.6 0 101.68 0 102.64 2.63 117.69 43.97 133.69 0 151.69 0"/></svg>';
@@ -534,14 +536,14 @@ function inicio(L){
   document.title='LeadWise';document.querySelector('meta[name=theme-color]').content='#ffffff';
   const R=window.RUTAS_D||[],H=qs('#home'),app=qs('#app');app.classList.add('inicio');
   const de=l=>l.p?L.find(x=>x.id===l.p):l;
-  let c=ctxDe();if(c.m==='ruta'&&!R.some(r=>r.id===c.k))c=R[0]?{m:'ruta',k:R[0].id,i:0}:{m:'seg',k:'Todos'};
+  let c=ctxDe();if(c.m==='crm')c={m:'crm'};else if(c.m==='ruta'&&!R.some(r=>r.id===c.k))c=R[0]?{m:'ruta',k:R[0].id,i:0}:{m:'seg',k:'Todos'};
   if(c.m==='seg'&&c.k!=='Todos'&&!L.some(x=>x.seg===c.k))c={m:'seg',k:'Todos'};
   const pon=n=>{c=n;guardar('ctx',c);if(n.m==='ruta')guardar('ultRuta',n)};
-  H.innerHTML=`<header class="hh"><a class="ind" href="https://leadwise.mx/indice/" aria-label="Volver al índice">${ic('izq')}${LOGO}</a><div class="modo" role="tablist" aria-label="Ver clientes por"><button role="tab" data-m="seg">${ic('gente')}Segmento</button><button role="tab" data-m="ruta">${ic('pin')}Ruta</button></div></header><div id="hv"></div>`;
+  H.innerHTML=`<header class="hh"><a class="ind" href="https://leadwise.mx/indice/" aria-label="Volver al índice">${ic('izq')}${LOGO}</a><div class="modo" role="tablist" aria-label="Ver clientes por"><button role="tab" data-m="seg">${ic('gente')}Demos</button><button role="tab" data-m="ruta">${ic('pin')}Ruta</button><button role="tab" data-m="crm">${ic('crm')}CRM</button></div></header><div id="hv"></div>`;
   const V=qs('#hv');
   H.querySelector('.modo').onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.m===c.m)return;
     if(b.dataset.m==='ruta'){if(!R.length)return aviso('Todavía no hay rutas');pon(leer('ultRuta',{m:'ruta',k:R[0].id,i:0}));if(!R.some(r=>r.id===c.k))pon({m:'ruta',k:R[0].id,i:0})}
-    else pon({m:'seg',k:'Todos'});pinta()};
+    else if(b.dataset.m==='crm')pon({m:'crm'});else pon({m:'seg',k:'Todos'});pinta()};
 
   /* Miniaturas: la primera publicación de cada demo */
   const mini={};let cola=Promise.resolve();
@@ -562,8 +564,8 @@ function inicio(L){
     const m=mapa(P),km=m.tramos.reduce((a,t)=>a+t.m,0),min=x=>Math.max(1,Math.round(x/75)),dist=x=>x<950?`${Math.round(x/10)*10} m`:`${(x/1000).toFixed(1)} km`;
     const abiertos=p=>{const a=p.lugares.map(de),n=a.filter(x=>estado(x.h).on).length;return a.length===1?estado(a[0].h).t:`${n} de ${a.length} abiertos`};
     const pin=i=>visitada(r,i)?ic('ok'):i+1;
-    const lugar=l=>{const x=de(l);return `<div class="lug">${l.p?`<button data-cli="${x.id}"><i class="th" data-th="${x.id}"></i><span class="tx"><b class="n">${x.nombre}</b><small>${x.giro}</small>${est(x.h)}</span><span class="ve">Ver demo</span></button>`
-      :`<a href="${x.maps}" target="_blank" rel="noopener"><i class="th sin">${ic('pin')}</i><span class="tx"><b class="n">${x.nombre}</b><small>${x.giro}. ${x.nota||'Sin demo'}</small>${est(x.h)}</span><span class="ve">Maps</span></a>`}</div>`};
+    const lugar=(l,p0)=>{const x=de(l);return `<div class="lug">${l.p?`<button data-cli="${x.id}"><i class="th" data-th="${x.id}"></i><span class="tx"><b class="n">${x.nombre}</b><small>${x.giro}</small>${est(x.h)}</span><span class="ve">Ver demo</span></button>`
+      :`<a href="${x.maps}" target="_blank" rel="noopener"><i class="th sin">${ic('pin')}</i><span class="tx"><b class="n">${x.nombre}</b><small>${x.giro}. ${x.nota||'Sin demo'}</small>${est(x.h)}</span><span class="ve">Maps</span></a><button class="acrm" data-crm="${encodeURIComponent(JSON.stringify({nombre:x.nombre,giro:x.giro,dir:p0}))}">${ic('crm')}Agregar al CRM</button>`}</div>`};
     const pts=P.map(p=>p.ll.join(',')),gm=`https://www.google.com/maps/dir/?api=1&origin=${pts[0]}&destination=${pts.at(-1)}&waypoints=${pts.slice(1,-1).join('%7C')}&travelmode=walking`;
     V.innerHTML=`<div class="vr"><div class="mapa" id="mp">${m.svg}<div class="rs">${R.map(x=>`<button data-r="${x.id}" aria-pressed="${x===r}">${x.tema}</button>`).join('')}</div>
       ${P.map((p,i)=>`<button class="pin" data-i="${i}" aria-label="Parada ${i+1}, ${p.dir}"><i></i></button>`).join('')}<button class="mb" id="yoB" aria-label="Ver dónde estoy">${ic('aqui')}</button><span class="osm">© OpenStreetMap</span></div>
@@ -577,7 +579,7 @@ function inicio(L){
         <p><b>${r.cuando}.</b> ${r.porque}</p>`}
       else{const i=k-1,p=P[i],v=visitada(r,i);
         e.innerHTML=`<div class="cab"><span class="num">${k}</span><div><h2>${p.dir}</h2><div class="da">${i?`${dist(m.tramos[i-1].m)} desde la anterior, ${min(m.tramos[i-1].m)} min`:'Aquí empieza la ruta'}</div></div></div>
-        ${p.nota?`<p>${p.nota}</p>`:''}${p.lugares.map(lugar).join('')}
+        ${p.nota?`<p>${p.nota}</p>`:''}${p.lugares.map(l=>lugar(l,p.dir)).join('')}
         <div class="dos">${v&&k<P.length?`<button class="bt p" data-ir="${k+1}">Siguiente parada</button>`:`<a class="bt p" href="${comoLlegar(p.ll)}" target="_blank" rel="noopener">${ic('aqui')}Cómo llegar</a>`}<button class="bt s" data-v="${i}" aria-pressed="${v}">${v?ic('ok')+'Visitada':'Marcar visitada'}</button></div>`}};
     const pinPon=()=>pines.forEach((e,i)=>{e.classList.toggle('ok',visitada(r,i));e.firstChild.innerHTML=pin(i)});
     const todo=()=>{for(let k=0;k<=P.length;k++)pagina(k);pinPon();fotos()};todo();
@@ -586,7 +588,8 @@ function inicio(L){
     const cam=m.camara(M,pines);
     const ir=(k,ya)=>{const e=B.children[k];B.scrollTo({left:e.offsetLeft-(B.clientWidth-e.offsetWidth)/2,behavior:ya||matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})};
     let t;B.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const k=Math.round(B.scrollLeft/(B.firstChild.offsetWidth+8));if(k!==c.i)sel(Math.max(0,Math.min(P.length,k)))},70)},{passive:true});
-    B.addEventListener('click',e=>{const a=e.target.closest('[data-ir]'),v=e.target.closest('[data-v]');
+    B.addEventListener('click',e=>{const a=e.target.closest('[data-ir]'),v=e.target.closest('[data-v]'),k=e.target.closest('[data-crm]');
+      if(k)conCRM(()=>CRM_UI.agregarVisita(JSON.parse(decodeURIComponent(k.dataset.crm))));
       if(a)ir(+a.dataset.ir);if(v){marcar(r,+v.dataset.v);todo()}});
     pines.forEach((e,i)=>e.onclick=()=>ir(c.i===i+1?0:i+1));
     M.querySelector('.rs').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.r!==r.id){pon({m:'ruta',k:b.dataset.r,i:0});rutaV()}};
@@ -595,8 +598,11 @@ function inicio(L){
       navigator.geolocation.getCurrentPosition(g=>{aviso(cam.yo([g.coords.latitude,g.coords.longitude])?'Estás en el punto azul':'Estás fuera de la zona del mapa')},()=>aviso('No pude ver tu ubicación. Revisa el permiso en Ajustes'),{enableHighAccuracy:true,timeout:12000,maximumAge:15000})};
     const k0=Math.min(c.i||0,P.length);ir(k0,1);sel(k0,1)}
 
-  function pinta(){H.querySelector('.modo').classList.toggle('r',c.m==='ruta');H.querySelectorAll('.modo button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===c.m));
+  function conCRM(fn){if(window.CRM_UI){CRM_UI.configurar(window.CRM_CONF,L);return fn()}const s=document.createElement('script');s.src=BASE+'crm.js';
+    s.onload=()=>{CRM_UI.configurar(window.CRM_CONF,L);fn()};s.onerror=()=>aviso('No pude abrir el CRM');document.head.appendChild(s)}
+  function pinta(){H.querySelector('.modo').classList.toggle('r',c.m==='ruta');H.querySelector('.modo').classList.toggle('c',c.m==='crm');H.querySelectorAll('.modo button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===c.m));
     if(c.m==='seg')return segmento();
+    if(c.m==='crm'){V.innerHTML='';return conCRM(()=>CRM_UI.vista(V,{L,aviso}))}
     if(window.MAPA_D)return rutaV();
     V.innerHTML='';window.MAPA=d=>window.MAPA_D=d;const s=document.createElement('script');s.src=BASE+'mapa.js';s.onload=()=>c.m==='ruta'&&rutaV();s.onerror=()=>aviso('No pude abrir el mapa');document.head.appendChild(s)}
   pinta();
@@ -1017,10 +1023,11 @@ void main(){vec2 uv=gl_FragCoord.xy/uR,p=vec2(uv.x*uR.x/uR.y,uv.y)*1.5*.55;
     pinForm($app.querySelector('.lockf'))}
   let $app;
   load(VERSION_APP==='local'?'prospectos/lista.js':'prospectos/clientes.js',async()=>{
-    if(L){const id=elegir(L);const go=()=>{if(id)abrirProspecto(id,L,null);else if(SOLO)document.body.innerHTML='';else inicio(L)};load('prospectos/rutas.js',go,go);return}   // modo local
+    if(L){const id=elegir(L);const go=()=>{if(id)abrirProspecto(id,L,null);else if(SOLO)document.body.innerHTML='';else inicio(L)};
+      fetch('.crm.json').then(r=>r.ok?r.json():null).catch(()=>null).then(c=>{window.CRM_CONF=c;load('prospectos/rutas.js',go,go)});return}   // modo local (.crm.json no se publica)
     try{localStorage.removeItem('pin')}catch(_){ }   // el PIN anterior ya no se usa
     const bits=SOLO?null:await leeLlave(),r=bits&&await abrir(bits);
-    if(r){window.RUTAS_D=r.rutas||[];const id=elegir(r.lista);if(id)abrirProspecto(id,r.lista,r.notas);else inicio(r.lista);return}
+    if(r){window.RUTAS_D=r.rutas||[];window.CRM_CONF=r.crm||null;const id=elegir(r.lista);if(id)abrirProspecto(id,r.lista,r.notas);else inicio(r.lista);return}
     const id=q.get('p');
     if(id)abrirProspecto(id,[],null);else candado();
   });
